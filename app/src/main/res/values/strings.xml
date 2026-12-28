@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Kural Dictation</string>
+    <string name="accessibility_desc">Triple volume press starts dictation. Your voice is converted to text and typed into the focused text box. Works only when you enable it in the app.</string>
+</resources>
