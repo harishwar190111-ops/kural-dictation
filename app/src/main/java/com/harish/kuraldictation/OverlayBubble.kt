@@ -14,6 +14,7 @@ class OverlayBubble(private val ctx: Context, private val onTap: () -> Unit) {
     private var label: TextView? = null
     private var bars: TextView? = null
     private val handler = Handler(Looper.getMainLooper()); private var tick = 0
+    private var hideToken = 0
     private val anim = object : Runnable { override fun run() {
         tick++; bars?.text = (0..6).joinToString("") { i ->
             val h = ((sin((tick + i * 2) * 0.7) + 1) * 3).toInt().coerceIn(1, 6); "▂▃▄▅▆▇"[h - 1].toString() }
@@ -39,5 +40,15 @@ class OverlayBubble(private val ctx: Context, private val onTap: () -> Unit) {
         handler.post(anim)
     }
     fun setText(t: String) { label?.text = t }
-    fun hide() { handler.removeCallbacks(anim); view?.let { runCatching { wm.removeView(it) } }; view = null }
+    /** Keep the bubble up long enough to read the result, then hide it. */
+    fun hideSoon(delayMs: Long) {
+        val token = ++hideToken
+        handler.postDelayed({ if (token == hideToken) hide() }, delayMs)
+    }
+    fun hide() {
+        hideToken++
+        handler.removeCallbacks(anim)
+        view?.let { runCatching { wm.removeView(it) } }
+        view = null
+    }
 }
